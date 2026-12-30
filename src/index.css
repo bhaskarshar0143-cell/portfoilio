@@ -1,0 +1,451 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --paper: #f7f7f4;
+  --card: #fdfdfb;
+  --ink: #26262a;
+  --muted: #52525b;
+  --blush: #f59ab5;
+  --sky: #c9d8f5;
+  --butter: #fbe08a;
+  --font-display: 'Caveat', cursive;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 31px,
+      rgba(38, 38, 42, 0.055) 31px,
+      rgba(38, 38, 42, 0.055) 32px
+    );
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Hand-drawn organic card & frame motifs */
+  .sketch-card {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 22px 6px 20px 8px / 8px 20px 6px 22px;
+    box-shadow: 4px 5px 0 rgba(38, 38, 42, 0.14);
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 200ms ease;
+  }
+
+  .sketch-card-hover:hover {
+    transform: translateY(-4px) rotate(-0.6deg);
+    box-shadow: 6px 9px 0 rgba(38, 38, 42, 0.18);
+  }
+
+  .sketch-stat {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 16px 220px 16px 240px / 220px 16px 240px 16px;
+    box-shadow: 3px 4px 0 rgba(38, 38, 42, 0.12);
+  }
+
+  .sketch-btn {
+    border: 2px solid var(--ink);
+    border-radius: 20px 6px 18px 8px / 8px 18px 6px 20px;
+    box-shadow: 3px 3px 0 rgba(38, 38, 42, 0.22);
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 180ms ease;
+  }
+
+  .sketch-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 4px 5px 0 rgba(38, 38, 42, 0.26);
+  }
+
+  .sketch-btn:active {
+    transform: translateY(1px);
+    box-shadow: 1px 1px 0 rgba(38, 38, 42, 0.22);
+  }
+
+  .sketch-note {
+    background: var(--butter);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 14px 4px 14px 5px;
+    box-shadow: 3px 3px 0 rgba(38, 38, 42, 0.16);
+    animation: note-float 4.2s ease-in-out infinite;
+  }
+
+  .sketch-photo-frame {
+    border: 2.5px solid var(--ink);
+    border-radius: 14px 22px 12px 20px / 20px 12px 22px 14px;
+    box-shadow: 6px 8px 0 rgba(38, 38, 42, 0.16);
+    transform: rotate(1.5deg);
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sketch-photo-frame:hover {
+    transform: rotate(0deg);
+  }
+
+  .sketch-photo-frame img {
+    filter: grayscale(1) contrast(1.08);
+    transition: filter 420ms ease;
+  }
+
+  .sketch-photo-frame:hover img,
+  .sketch-photo-frame.is-color img {
+    filter: grayscale(0) contrast(1);
+  }
+}
+
+/* Perspective Hallway */
+.hallway {
+  position: relative;
+  height: clamp(500px, 72vh, 640px);
+  transition: transform 780ms cubic-bezier(0.55, 0.05, 0.45, 0.95);
+  will-change: transform;
+}
+
+.hallway-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--ink);
+  fill: none;
+  pointer-events: none;
+}
+
+.hallway-end {
+  position: absolute;
+  left: 30%;
+  width: 40%;
+  top: 7%;
+  height: 67%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 2;
+}
+
+/* Sketch-to-color reveal portrait */
+.portrait-stage {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  cursor: crosshair;
+  touch-action: manipulation;
+  user-select: none;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px 24px 14px 22px / 22px 14px 24px 16px;
+  background: var(--card);
+  padding: 7px;
+  box-shadow: 5px 7px 0 rgba(38, 38, 42, 0.16);
+  transform: rotate(-1.2deg);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.portrait-stage:hover,
+.portrait-stage.is-painted {
+  transform: rotate(0deg);
+}
+
+.portrait-sketch {
+  filter: grayscale(1) contrast(1.22) brightness(1.04);
+}
+
+.portrait-color {
+  clip-path: circle(0% at var(--paint-x, 50%) var(--paint-y, 40%));
+  transition: clip-path 780ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.portrait-stage:hover .portrait-color,
+.portrait-stage.is-painted .portrait-color {
+  clip-path: circle(150% at var(--paint-x, 50%) var(--paint-y, 40%));
+}
+
+.orbit-ring {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  top: 29%;
+  aspect-ratio: 2.7 / 1;
+  border: 2px dashed rgba(38, 38, 42, 0.36);
+  border-radius: 50%;
+  transform: rotate(-11deg);
+  pointer-events: none;
+}
+
+/* 3D Perspective Doors */
+.hall-door {
+  position: absolute;
+  width: 11.5%;
+  perspective: 720px;
+  transform-style: preserve-3d;
+  z-index: 3;
+  cursor: pointer;
+}
+
+.hall-door-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 56px 56px 4px 4px;
+  box-shadow: inset 0 0 0 6px var(--card), inset 0 0 0 8px var(--ink),
+    4px 6px 0 rgba(38, 38, 42, 0.14);
+  transform-origin: left center;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms ease;
+  font-family: var(--font-display);
+}
+
+.hall-door-right .hall-door-inner {
+  transform-origin: right center;
+}
+
+.hall-door:hover .hall-door-inner,
+.hall-door:focus-visible .hall-door-inner {
+  transform: rotateY(-22deg);
+  background: var(--butter);
+}
+
+.hall-door-right:hover .hall-door-inner,
+.hall-door-right:focus-visible .hall-door-inner {
+  transform: rotateY(22deg);
+  background: var(--butter);
+}
+
+.hall-door.is-opening .hall-door-inner {
+  transform: rotateY(-102deg);
+  background: var(--butter);
+}
+
+.hall-door-right.is-opening .hall-door-inner {
+  transform: rotateY(102deg);
+  background: var(--butter);
+}
+
+.door-1 {
+  left: 2%;
+  height: 76%;
+  bottom: 3%;
+  transform: perspective(820px) rotateY(30deg);
+}
+
+.door-2 {
+  left: 16.5%;
+  height: 60%;
+  bottom: 13.5%;
+  transform: perspective(820px) rotateY(30deg);
+}
+
+.door-3 {
+  right: 16.5%;
+  height: 60%;
+  bottom: 13.5%;
+  transform: perspective(820px) rotateY(-30deg);
+}
+
+.door-4 {
+  right: 2%;
+  height: 76%;
+  bottom: 3%;
+  transform: perspective(820px) rotateY(-30deg);
+}
+
+/* Torn-paper reveal curtain */
+.tear-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tear-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 53%;
+  background: #ecece6;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 31px,
+    rgba(38, 38, 42, 0.05) 31px,
+    rgba(38, 38, 42, 0.05) 32px
+  );
+  clip-path: polygon(
+    0 0,
+    95% 0,
+    100% 8%,
+    93% 19%,
+    99% 31%,
+    94% 44%,
+    100% 57%,
+    92% 70%,
+    98% 84%,
+    94% 100%,
+    0 100%
+  );
+}
+
+.tear-left {
+  left: 0;
+  animation: tear-open-left 1.05s 0.35s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+.tear-right {
+  right: 0;
+  transform: scaleX(-1);
+  animation: tear-open-right 1.05s 0.35s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+/* Click spark bursts */
+.click-spark {
+  position: fixed;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  pointer-events: none;
+  z-index: 40;
+  animation: spark-burst 620ms ease-out forwards;
+}
+
+/* View entry transition */
+.view-enter {
+  animation: view-fade-up 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes view-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes note-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes tear-open-left {
+  to {
+    transform: translateX(-106%) rotate(-5deg);
+    opacity: 0;
+  }
+}
+
+@keyframes tear-open-right {
+  to {
+    transform: scaleX(-1) translateX(-106%) rotate(-5deg);
+    opacity: 0;
+  }
+}
+
+@keyframes spark-burst {
+  to {
+    transform: translate(var(--sx), var(--sy)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* Responsive mobile hallway grid */
+@media (max-width: 820px) {
+  .hallway {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding-top: 8px;
+  }
+
+  .hallway-lines {
+    display: none;
+  }
+
+  .hallway-end {
+    position: static;
+    grid-column: 1 / -1;
+    width: 100%;
+    height: auto;
+    margin-bottom: 12px;
+  }
+
+  .hall-door {
+    position: static;
+    width: auto;
+    height: 128px;
+    transform: none;
+  }
+
+  .hall-door-inner {
+    border-radius: 36px 36px 6px 6px;
+  }
+
+  .orbit-ring {
+    left: -8%;
+    right: -8%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .tear-curtain,
+  .click-spark {
+    display: none;
+  }
+}
